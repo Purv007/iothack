@@ -249,26 +249,44 @@ The same firmware runs on real hardware with **zero code changes** — only the 
 
 ---
 
+## 🌍 Real-World Applications
+
+While this project was built for grain storage monitoring, the same architecture and ideology can be adapted for a wide range of IoT use cases:
+
+| Domain | Application |
+|--------|------------|
+| 🌾 **Agriculture** | Grain silos, cold storage warehouses, greenhouse climate control, soil health monitoring |
+| 🏭 **Industrial** | Factory floor environment monitoring, chemical storage safety, server room climate control |
+| 🏠 **Smart Home** | Home air quality monitoring, gas leak detection, kitchen fire prevention |
+| 🏥 **Healthcare** | Medical storage (vaccines, blood banks) temperature compliance, pharmaceutical warehouse monitoring |
+| 🚚 **Supply Chain** | Cold chain logistics for perishable goods, container environment tracking during transit |
+| ⛏️ **Mining** | Underground mine ventilation monitoring, toxic gas detection, structural vibration analysis |
+| 🐄 **Animal Husbandry** | Poultry farm temperature control, dairy storage monitoring, livestock barn ventilation |
+| 🏗️ **Construction** | Concrete curing environment monitoring, hazardous material storage safety |
+
+> The core principle is the same everywhere: **sense → evaluate → actuate → visualize**. Swap the sensors and thresholds, and this system becomes a universal IoT monitoring platform.
+
+---
+
 ## 📸 Screenshots
 
-> Add your screenshots to the `screenshots/` folder and they will display here.
+### Command Center — Normal State
+![Normal](./screenshots/normal.png)
 
-<!-- Uncomment and update paths after adding screenshots:
-### Command Center
-![Command Center](screenshots/command-center.png)
+### Command Center — Critical Alert
+![Critical Alert](./screenshots/alert.png)
 
 ### Data Archives
-![Data Archives](screenshots/data-archives.png)
+![Data Archives](./screenshots/archieves.png)
 
 ### Wokwi Simulator
-![Wokwi Simulator](screenshots/wokwi-simulator.png)
--->
+![Wokwi Simulator](./screenshots/wokwi.png)
 
 ---
 
 ## 🏆 Acknowledgments
 
-This project was built during an **IoT Hackathon** organized at our university. It demonstrates real-world applications of embedded systems, real-time communication, and modern web technologies working together to solve agricultural storage challenges.
+This project was built during an **IoT Hackathon** organized at VIT Vellore University. It demonstrates real-world applications of embedded systems, real-time communication, and modern web technologies working together to solve agricultural storage challenges.
 
 ---
 
