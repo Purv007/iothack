@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import io from 'socket.io-client'
-import { Thermometer, Wind, Droplets, Activity, Flame, ShieldAlert, Cpu, ActivitySquare, Database, AlertTriangle } from 'lucide-react'
+import { Thermometer, Wind, Droplets, Activity, Flame, ShieldAlert, Cpu, ActivitySquare, Database, AlertTriangle, Weight, Vibrate, Gauge } from 'lucide-react'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts'
 import './index.css'
 
@@ -27,6 +27,11 @@ function App() {
   const [isPaused, setIsPaused] = useState(false)
   const [lastUpdate, setLastUpdate] = useState(new Date())
 
+  // Web Audio API buzzer refs
+  const audioCtxRef = useRef(null)
+  const oscillatorRef = useRef(null)
+  const gainRef = useRef(null)
+
   useEffect(() => {
     socket.on('sensor_data', (data) => {
       if (!isPaused) {
@@ -44,6 +49,50 @@ function App() {
       socket.off('sensor_data')
     }
   }, [isPaused])
+
+  // Browser buzzer alarm — plays a pulsing tone when CRITICAL
+  useEffect(() => {
+    const isCritical = sensorData.status === 'CRITICAL'
+
+    if (isCritical && !oscillatorRef.current) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)()
+        const osc = ctx.createOscillator()
+        const gain = ctx.createGain()
+
+        osc.type = 'square'
+        osc.frequency.setValueAtTime(800, ctx.currentTime)
+        gain.gain.setValueAtTime(0.15, ctx.currentTime)
+
+        // Create a pulsing effect (beep-beep-beep)
+        const now = ctx.currentTime
+        for (let i = 0; i < 100; i++) {
+          gain.gain.setValueAtTime(0.15, now + i * 0.6)
+          gain.gain.setValueAtTime(0, now + i * 0.6 + 0.3)
+        }
+
+        osc.connect(gain)
+        gain.connect(ctx.destination)
+        osc.start()
+
+        audioCtxRef.current = ctx
+        oscillatorRef.current = osc
+        gainRef.current = gain
+      } catch (e) {
+        console.warn('Web Audio API not available:', e)
+      }
+    }
+
+    if (!isCritical && oscillatorRef.current) {
+      try {
+        oscillatorRef.current.stop()
+        audioCtxRef.current.close()
+      } catch (e) { /* ignore */ }
+      oscillatorRef.current = null
+      audioCtxRef.current = null
+      gainRef.current = null
+    }
+  }, [sensorData.status])
 
   const getCardStatusClass = (key, value) => {
     if (sensorData.status === 'CRITICAL') {
@@ -194,6 +243,18 @@ function App() {
                 </div>
               </div>
 
+              {/* Combustible Gas (MQ9) */}
+              <div className={`sensor-box ${getCardStatusClass('mq9', sensorData.mq9)}`}>
+                <div className="sensor-top">
+                  <div className="sensor-icon-wrap" style={{ color: '#fb923c' }}><Gauge size={18} /></div>
+                  <div className="sensor-mini-val">MQ9</div>
+                </div>
+                <div className="sensor-label">Combustible Gas</div>
+                <div className="sensor-reading">
+                  {sensorData.mq9} <span className="sensor-unit">INDEX</span>
+                </div>
+              </div>
+
               {/* Humidity */}
               <div className={`sensor-box ${getCardStatusClass('humidity', sensorData.humidity)}`}>
                 <div className="sensor-top">
@@ -206,15 +267,39 @@ function App() {
                 </div>
               </div>
 
-              {/* Vibration/Force */}
-              <div className={`sensor-box ${getCardStatusClass('vibration', sensorData.vibration) || getCardStatusClass('force', sensorData.force)}`}>
+              {/* Force (FSR) */}
+              <div className={`sensor-box ${getCardStatusClass('force', sensorData.force)}`}>
                 <div className="sensor-top">
                   <div className="sensor-icon-wrap" style={{ color: '#10b981' }}><Activity size={18} /></div>
-                  <div className="sensor-mini-val">F/V</div>
+                  <div className="sensor-mini-val">FSR</div>
                 </div>
-                <div className="sensor-label">Force / Vib</div>
+                <div className="sensor-label">Force Pressure</div>
                 <div className="sensor-reading">
                   {sensorData.force} <span className="sensor-unit">N</span>
+                </div>
+              </div>
+
+              {/* Weight (Load Cell) */}
+              <div className={`sensor-box ${getCardStatusClass('weight', sensorData.weight)}`}>
+                <div className="sensor-top">
+                  <div className="sensor-icon-wrap" style={{ color: '#a78bfa' }}><Weight size={18} /></div>
+                  <div className="sensor-mini-val">LOAD</div>
+                </div>
+                <div className="sensor-label">Grain Weight</div>
+                <div className="sensor-reading">
+                  {sensorData.weight} <span className="sensor-unit">Kg</span>
+                </div>
+              </div>
+
+              {/* Vibration */}
+              <div className={`sensor-box ${getCardStatusClass('vibration', sensorData.vibration)}`}>
+                <div className="sensor-top">
+                  <div className="sensor-icon-wrap" style={{ color: '#f472b6' }}><Vibrate size={18} /></div>
+                  <div className="sensor-mini-val">BTN</div>
+                </div>
+                <div className="sensor-label">Vibration</div>
+                <div className="sensor-reading">
+                  {sensorData.vibration ? 'DETECT' : 'NONE'} <span className="sensor-unit"></span>
                 </div>
               </div>
 
@@ -302,8 +387,11 @@ function App() {
                     <th>Humidity (%)</th>
                     <th>Moisture (%)</th>
                     <th>MQ135</th>
+                    <th>MQ9</th>
+                    <th>Force</th>
+                    <th>Weight</th>
+                    <th>Vibration</th>
                     <th>Flame</th>
-                    <th>Force (N)</th>
                     <th>Fan</th>
                   </tr>
                 </thead>
@@ -316,14 +404,17 @@ function App() {
                       <td>{row.humidity?.toFixed(1)}</td>
                       <td>{row.moisture}</td>
                       <td>{row.mq135}</td>
-                      <td>{row.flame ? "DETECTED" : "SAFE"}</td>
+                      <td>{row.mq9}</td>
                       <td>{row.force}</td>
+                      <td>{row.weight}</td>
+                      <td>{row.vibration ? "YES" : "NO"}</td>
+                      <td>{row.flame ? "DETECTED" : "SAFE"}</td>
                       <td>{row.fan ? "ON" : "OFF"}</td>
                     </tr>
                   ))}
                   {history.length === 0 && (
                     <tr>
-                      <td colSpan="9" style={{ textAlign: 'center', padding: '2rem', color: '#64748b' }}>No data archived yet. Ensure system is tracking.</td>
+                      <td colSpan="12" style={{ textAlign: 'center', padding: '2rem', color: '#64748b' }}>No data archived yet. Ensure system is tracking.</td>
                     </tr>
                   )}
                 </tbody>

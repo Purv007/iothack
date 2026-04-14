@@ -1,0 +1,19 @@
+# ===== PlatformIO =====
+esp32/.pio/
+esp32/.vscode/
+
+# ===== Node.js =====
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+
+# ===== Build output =====
+frontend/dist/
+
+# ===== Environment =====
+.env
+.env.local
+
+# ===== OS Files =====
+.DS_Store
+Thumbs.db
