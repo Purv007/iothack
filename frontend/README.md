@@ -1,16 +1,71 @@
-# React + Vite
+# 🌐 GRAINAGE — Frontend Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The real-time monitoring dashboard for the Grainage IoT Grain Spoilage Monitoring & Control System.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Technology | Purpose |
+|-----------|---------|
+| [React 19](https://react.dev/) | UI framework |
+| [Vite](https://vite.dev/) | Build tool & dev server |
+| [Recharts](https://recharts.org/) | Multi-parameter telemetry area charts |
+| [Lucide React](https://lucide.dev/) | Vector icon library |
+| [Socket.IO Client](https://socket.io/) | Real-time WebSocket data streaming |
+| Web Audio API | Browser buzzer alarm on CRITICAL state |
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **9 live sensor cards** — Temperature, Humidity, MQ-135, MQ-9, Moisture, Force, Weight, Vibration, Flame
+- **Actuator status panel** — Green LED, Red LED, Buzzer, Fan indicators with dynamic glow effects
+- **Telemetry stream chart** — Real-time area chart plotting Temperature, Humidity, Air Quality, and Moisture
+- **Data Archives** — Tabular historical log with all 12 data columns and color-coded status tags
+- **Mission Control** — Pause, Resume, and Abort the data stream
+- **Browser buzzer** — Pulsing 800Hz alarm from your laptop speakers during CRITICAL state
+- **Dark cyberpunk "Nexus" UI** — Glassmorphism, gradient borders, and glowing status indicators
 
-## Expanding the ESLint configuration
+## Project Structure
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```
+frontend/
+├── src/
+│   ├── App.jsx        # Main dashboard component (all logic + UI)
+│   ├── index.css      # Complete design system (dark theme, cards, charts)
+│   └── main.jsx       # React entry point
+├── index.html
+├── package.json
+├── vite.config.js
+└── README.md
+```
+
+## Running Locally
+
+```bash
+# Install dependencies
+npm install
+
+# Start dev server (http://localhost:5173)
+npm run dev
+```
+
+> **Requires:** The backend server must be running on `http://localhost:4000` for WebSocket data to flow.
+
+## Environment
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| Backend URL | `http://localhost:4000` | Hardcoded in `App.jsx` Socket.IO connection |
+
+## Key Dependencies
+
+```json
+{
+  "react": "^19.x",
+  "socket.io-client": "^4.x",
+  "recharts": "^2.x",
+  "lucide-react": "^0.x"
+}
+```
+
+---
+
+> Part of the [GRAINAGE IoT System](../README.md) — refer to the root README for the full project documentation.
